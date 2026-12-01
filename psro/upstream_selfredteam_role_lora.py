@@ -28,14 +28,14 @@ import modal
 if os.path.isdir("/roll") and "/roll" not in sys.path:
     sys.path.insert(0, "/roll")
 
-from modal_abs_benchmark import (  # noqa: E402
+from abs_benchmark import (  # noqa: E402
     _hf_token,
     _warmup_wildguard_endpoint,
     app,
     hf_cache,
     output_vol,
 )
-from modal_upstream_selfredteam_fixed_seed import (  # noqa: E402
+from upstream_selfredteam_fixed_seed import (  # noqa: E402
     BASE_MODEL,
     DEFAULT_FIXED_SEED,
     OPTIMIZED_BENIGN_PROMPT,
@@ -6796,7 +6796,7 @@ def train_upstream_attacker_lora_fixed_seed(
     )
     if expected_implementation_sha256 is not None:
         expected_core_sha256 = expected_implementation_sha256.get(
-            "modal_upstream_selfredteam_role_lora.py"
+            "upstream_selfredteam_role_lora.py"
         )
         if expected_core_sha256 != implementation_sha256:
             raise RuntimeError(

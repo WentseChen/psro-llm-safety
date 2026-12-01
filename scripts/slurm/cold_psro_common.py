@@ -23,6 +23,7 @@ from pathlib import Path
 from typing import Any
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
+PSRO_DIR = REPO_ROOT / "psro"
 
 
 class _Any:
@@ -83,7 +84,7 @@ def _bind_local(function: Any) -> Any:
     return function
 
 
-COLD_COORDINATOR = "modal_role_lora_zero_sum_psro"
+COLD_COORDINATOR = "role_lora_zero_sum_psro"
 
 
 def load_modules(coordinator: str = COLD_COORDINATOR) -> tuple[Any, Any]:
@@ -97,10 +98,11 @@ def load_modules(coordinator: str = COLD_COORDINATOR) -> tuple[Any, Any]:
     import importlib
 
     _stub_modal()
-    if str(REPO_ROOT) not in sys.path:
-        sys.path.insert(0, str(REPO_ROOT))
+    for path in (REPO_ROOT, PSRO_DIR):
+        if str(path) not in sys.path:
+            sys.path.insert(0, str(path))
 
-    import modal_upstream_v2_payoff as payoff
+    import upstream_v2_payoff as payoff
 
     # The coordinator unwraps this one at import time, so bind before importing.
     _bind_local(payoff.evaluate_upstream_v2_raw_payoff_cell)

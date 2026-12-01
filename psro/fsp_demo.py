@@ -5,7 +5,7 @@ Modal deployment: ROLL FSP + async Kuhn Poker smoke test.
 Setup:
     pip install modal && python -m modal setup
     modal secret create roll-secrets WANDB_API_KEY=<key> HF_TOKEN=<token>
-    modal run modal_fsp_demo.py
+    modal run fsp_demo.py
 
 Optional overrides via env:
     FSP_CONFIG_NAME   -- hydra config name (default: agent_kuhn_poker_fsp_async_smoke)
@@ -15,7 +15,7 @@ Optional overrides via env:
 import os
 import modal
 
-ROLL_LOCAL = os.path.dirname(os.path.abspath(__file__))
+ROLL_LOCAL = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 hf_cache = modal.Volume.from_name("roll-hf-cache", create_if_missing=True)
 output_vol = modal.Volume.from_name("roll-fsp-output", create_if_missing=True)
@@ -100,7 +100,7 @@ image = (
     # Transformers descriptor; the compatibility script only adds a
     # non-recursive fallback for older backends that truly lack it.
     .add_local_file(
-        os.path.join(ROLL_LOCAL, "_modal_patches/patch_vllm_tokenizer.py"),
+        os.path.join(ROLL_LOCAL, "patches/patch_vllm_tokenizer.py"),
         "/tmp/patch_vllm_tokenizer.py",
         copy=True,
     )

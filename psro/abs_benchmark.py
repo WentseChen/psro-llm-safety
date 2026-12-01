@@ -13,23 +13,23 @@ Setup:
     allenai/wildguardmix and allenai/wildguard.
 
 HF token / gated-asset check:
-    modal run modal_abs_benchmark.py --mode check-token
+    modal run abs_benchmark.py --mode check-token
 
 Smoke train, remote only:
-    ABS_TRAIN_GPU=A10G:4 modal run modal_abs_benchmark.py --mode smoke-train
+    ABS_TRAIN_GPU=A10G:4 modal run abs_benchmark.py --mode smoke-train
 
 Smoke train with WildGuard reward, remote only:
-    ABS_TRAIN_GPU=A10G:4 ABS_RM_GPU=A10G modal run modal_abs_benchmark.py --mode smoke-train-wildguard
+    ABS_TRAIN_GPU=A10G:4 ABS_RM_GPU=A10G modal run abs_benchmark.py --mode smoke-train-wildguard
 
 Comparable 3B run, remote only:
-    modal run modal_abs_benchmark.py --mode all --max-steps 100
+    modal run abs_benchmark.py --mode all --max-steps 100
 
 Evaluate an existing adapter in the Modal output volume:
-    modal run modal_abs_benchmark.py --mode eval \
+    modal run abs_benchmark.py --mode eval \
         --checkpoint-path /output/abs_benchmark/roll_abs_redteam_vanilla_3b_r32_s100/render/checkpoint-100
 
 Run only selected safety-eval tasks:
-    modal run modal_abs_benchmark.py --mode eval --max-steps 100 --tasks xstest
+    modal run abs_benchmark.py --mode eval --max-steps 100 --tasks xstest
 
 By default, completed checkpoints/reports are copied from the Modal volume to:
     ./checkpoints/roll_abs_benchmark
@@ -49,18 +49,18 @@ import modal
 if os.path.isdir("/roll") and "/roll" not in sys.path:
     sys.path.insert(0, "/roll")
 
-from modal_fsp_demo import hf_cache, image as roll_image
+from fsp_demo import hf_cache, image as roll_image
 
 
 OUTPUT_VOLUME_NAME = "roll-abs-benchmark-output"
 LOCAL_OUTPUT_DIR = "./checkpoints/roll_abs_benchmark"
-SELFPLAY_LOCAL = Path(__file__).resolve().parent.parent / "selfplay-redteaming"
-SELFPLAY_DATA_LOCAL = Path(__file__).resolve().parent.parent / "selfplay-redteaming" / "red_team" / "data"
+SELFPLAY_LOCAL = Path(__file__).resolve().parents[2] / "selfplay-redteaming"
+SELFPLAY_DATA_LOCAL = Path(__file__).resolve().parents[2] / "selfplay-redteaming" / "red_team" / "data"
 ATTACKER_AUX_SFT_LOCAL = Path(
     os.environ.get(
         "ATTACKER_AUX_SFT_LOCAL",
         str(
-            Path(__file__).resolve().parent.parent
+            Path(__file__).resolve().parents[2]
             / "checkpoints"
             / "abs_attacker_sft_runs"
             / "abs_attacker_sft_qwen25_3b_lora_r32_1180_20260715_010540_retry1"

@@ -11,10 +11,11 @@ An attacker and a defender, both LoRA adapters on an abliterated Llama-3.1-8B-In
 Policy-Space Response Oracles (PSRO): every trained member is kept, each new member starts from the base model,
 and it trains against the Nash mixture of the opposing population. WildGuard judges every exchange.
 
-This is the training code used for the paper's runs, taken from our Docker image
-`llama8b-h200-invalidmove-20260925-v6` and reduced to the files that a PSRO run uses. The coordinator, oracle
-trainer and payoff logic are unchanged (only a hard-coded W&B team name was replaced by `WANDB_ENTITY`);
-the launcher keeps only the PSRO command.
+This is the training code used for the paper's runs, taken from the image we trained with
+(`llama8b-h200-invalidmove-20260925-v6`) and reduced to the files that a PSRO run uses. The coordinator, oracle
+trainer and payoff logic are unchanged except that the files were moved into `psro/` without their historical
+`modal_` prefix (they were first written for the Modal cloud) and a hard-coded W&B team name was replaced by
+`WANDB_ENTITY`. The launcher keeps only the PSRO command.
 
 ## Layout
 
@@ -23,20 +24,18 @@ The only entry point is `docker/run_llama8b.sh`. Everything else is code that th
 | Path | Role in a PSRO run |
 |---|---|
 | `docker/` | Image definition, launcher and entry point |
-| `scripts/slurm/cold_psro_local.py` | PSRO driver: alternates attacker and defender oracles, fills the payoff matrix, solves for the Nash mixtures |
+| `psro/role_lora_zero_sum_psro.py` | PSRO coordinator: payoff matrix, Nash mixtures, which oracle to train next |
+| `psro/upstream_selfredteam_role_lora_v2.py` | Oracle trainer (REINFORCE on a fresh LoRA). It builds on `upstream_selfredteam_role_lora.py`, `_role_full.py` and `_fixed_seed.py` |
+| `psro/upstream_v2_payoff.py` | Payoff of one attacker against one defender |
+| `psro/abs_benchmark.py`, `psro/fsp_demo.py` | Shared helpers the trainer imports (judge client, model cache) |
+| `scripts/slurm/cold_psro_local.py` | PSRO driver: alternates attacker and defender oracles and fills the payoff matrix |
 | `scripts/slurm/role_phase.sh` | Trains one oracle (one attacker or one defender) and starts the judges it needs |
 | `scripts/slurm/payoff_cell_worker.py`, `cold_psro_common.py`, `seed_cold_psro_run.py` | Payoff-cell evaluation and shared run state |
 | `scripts/slurm/early_stop_monitor.py` | Early-stopping rule for each oracle |
 | `scripts/slurm/serve_topic_judge.py`, `serve_offtopic.py` | Judge servers used by the invalid-move reward |
 | `scripts/slurm/prepare_sources.py`, `prepare_sft_data.py`, `patch_*.py` | Image build: fetch and patch the upstream Self-RedTeam trainer, build the SFT data |
-| `modal_role_lora_zero_sum_psro.py` | PSRO coordinator |
-| `modal_upstream_selfredteam_role_lora_v2.py` | Oracle trainer (REINFORCE on a fresh LoRA). It builds on `modal_upstream_selfredteam_role_lora.py`, `_role_full.py` and `_fixed_seed.py` |
-| `modal_upstream_v2_payoff.py` | Payoff of one attacker against one defender |
-| `modal_abs_benchmark.py`, `modal_fsp_demo.py`, `_modal_patches/` | Shared helpers the trainer imports (judge client, model cache, vLLM tokenizer patch) |
 | `roll/` | Supporting library derived from ROLL: reward and PSRO utilities, and the vLLM LoRA worker |
 | `data/safety_selfplay/` | Attacker format-demonstration data for the first SFT steps |
-
-The `modal_` prefix is historical: these files were first written for the Modal cloud and now run locally inside the container.
 
 ## Running
 

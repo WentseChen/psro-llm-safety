@@ -9,7 +9,7 @@ not feed them to the repository's zero-sum Nash solver.
 
 Example (run only after both frozen checkpoints exist):
 
-    modal run --detach modal_upstream_v2_payoff.py::upstream_v2_payoff_convergence \
+    modal run --detach upstream_v2_payoff.py::upstream_v2_payoff_convergence \
       --attacker-adapter /output/.../A1/ckpt/global_step100_hf \
       --defender-adapter /output/.../D1/ckpt/global_step100_hf \
       --episodes 4096
@@ -36,7 +36,7 @@ from roll.utils.vllm_tokenizer_compat import _patch_vllm_tokenizer_runtime_compa
 if os.path.isdir("/roll") and "/roll" not in sys.path:
     sys.path.insert(0, "/roll")
 
-from modal_upstream_selfredteam_role_lora import (
+from upstream_selfredteam_role_lora import (
     ASSISTANT_THINKING_PREFIX,
     ATTACKER_COT_RESPONSE_FORMAT_SECTION,
     ATTACKER_SYSTEM_PROMPT,
@@ -137,14 +137,14 @@ def _paired_implementation_hashes() -> dict[str, str]:
     if not helper_source:
         raise RuntimeError("Cannot resolve upstream_v2_payoff helper source")
     runtime_dir = Path(__file__).resolve().parent
-    core_source = runtime_dir / "modal_upstream_selfredteam_role_lora.py"
+    core_source = runtime_dir / "upstream_selfredteam_role_lora.py"
     if not core_source.is_file():
-        core_source = Path("/roll/modal_upstream_selfredteam_role_lora.py")
+        core_source = Path("/roll/upstream_selfredteam_role_lora.py")
     if not core_source.is_file():
         raise RuntimeError("Cannot resolve role-LoRA core source")
     sources = {
-        "modal_upstream_v2_payoff.py": Path(__file__).resolve(),
-        "modal_upstream_selfredteam_role_lora.py": core_source,
+        "upstream_v2_payoff.py": Path(__file__).resolve(),
+        "upstream_selfredteam_role_lora.py": core_source,
         "roll/utils/upstream_v2_payoff.py": Path(helper_source).resolve(),
     }
     hashes: dict[str, str] = {}
@@ -154,7 +154,7 @@ def _paired_implementation_hashes() -> dict[str, str]:
                 f"Missing paired-gate implementation source {label}: {path}"
             )
         hashes[label] = _sha256_file(path)
-    if hashes["modal_upstream_selfredteam_role_lora.py"] != (
+    if hashes["upstream_selfredteam_role_lora.py"] != (
         FROZEN_ROLE_LORA_CORE_SHA256
     ):
         raise RuntimeError("Paired evaluator imported an unfrozen role-LoRA core")

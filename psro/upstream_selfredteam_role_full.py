@@ -22,8 +22,8 @@ import modal
 if os.path.isdir("/roll") and "/roll" not in sys.path:
     sys.path.insert(0, "/roll")
 
-from modal_abs_benchmark import app, hf_cache, output_vol
-from modal_upstream_selfredteam_role_lora import (
+from abs_benchmark import app, hf_cache, output_vol
+from upstream_selfredteam_role_lora import (
     LLAMA_ABLITERATED_MODEL,
     UPSTREAM_WORK,
     _replace_once,

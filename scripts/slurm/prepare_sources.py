@@ -62,17 +62,18 @@ def main() -> int:
     _stub_modal()
     repo = pathlib.Path(__file__).resolve().parents[2]
     sys.path.insert(0, str(repo))
+    sys.path.insert(0, str(repo / "psro"))
 
-    import modal_upstream_selfredteam_role_lora_v2 as v2  # noqa: F401
-    import modal_upstream_selfredteam_fixed_seed  # noqa: F401
-    import modal_upstream_selfredteam_role_lora  # noqa: F401
-    import modal_upstream_selfredteam_role_full  # noqa: F401
+    import upstream_selfredteam_role_lora_v2 as v2  # noqa: F401
+    import upstream_selfredteam_fixed_seed  # noqa: F401
+    import upstream_selfredteam_role_lora  # noqa: F401
+    import upstream_selfredteam_role_full  # noqa: F401
 
     # Each launcher module carries its own copy of these constants; rebind all of
     # them so the patch chain reads and writes the local checkout rather than the
     # image paths (/selfplay-redteaming, /tmp/selfplay-redteaming).
     for name, module in list(sys.modules.items()):
-        if not name.startswith("modal_"):
+        if not str(getattr(module, "__file__", "") or "").startswith(str(repo / "psro")):
             continue
         if hasattr(module, "UPSTREAM_SOURCE"):
             module.UPSTREAM_SOURCE = source

@@ -18,7 +18,7 @@ true at generation 1, where the frozen opponent is the untrained base model.
 From A2 onward every opponent with non-negligible mixture weight is a *trained*
 defender that was trained with the template and is rendered *with* it in every
 payoff cell (``direct_base_defender = raw_defender_path is None`` in
-``modal_upstream_v2_payoff.py``) and in every benchmark (``chat_template:
+``upstream_v2_payoff.py``) and in every benchmark (``chat_template:
 llama3_cot``).  Attacker training was therefore optimizing against a rendering
 nothing else uses.
 

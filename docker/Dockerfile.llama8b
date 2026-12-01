@@ -24,9 +24,9 @@ RUN git init /opt/selfplay-redteaming \
     && rm -rf /opt/selfplay-redteaming/.git
 
 WORKDIR /opt/SafeSelfPlay
-COPY *.py ./
+COPY setup.py ./
+COPY psro/ ./psro/
 COPY roll/ ./roll/
-COPY _modal_patches/ ./_modal_patches/
 COPY scripts/slurm/ ./scripts/slurm/
 COPY data/safety_selfplay/ ./data/safety_selfplay/
 COPY docker/ ./docker/
@@ -54,7 +54,7 @@ ENV SSP_ROOT=/workspace \
     SSP_SFT_DIR=/opt/selfplay-sft \
     SSP_HF_HOME=/workspace/hf \
     HF_HOME=/workspace/hf \
-    PYTHONPATH=/opt/selfplay-work:/opt/SafeSelfPlay \
+    PYTHONPATH=/opt/selfplay-work:/opt/SafeSelfPlay:/opt/SafeSelfPlay/psro \
     TOKENIZERS_PARALLELISM=false \
     HF_HUB_DISABLE_XET=1 \
     NCCL_CUMEM_ENABLE=0 \

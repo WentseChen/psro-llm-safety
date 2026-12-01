@@ -29,7 +29,8 @@ def main() -> int:
     prepare_sources._stub_modal()
     repo = pathlib.Path(__file__).resolve().parents[2]
     sys.path.insert(0, str(repo))
-    import modal_upstream_selfredteam_role_lora_v2 as v2
+    sys.path.insert(0, str(repo / "psro"))
+    import upstream_selfredteam_role_lora_v2 as v2
 
     work = pathlib.Path(os.environ.get("SSP_WORK", f"{root}/work"))
     out = pathlib.Path(os.environ.get("SSP_SFT_DIR", f"{root}/sft_data"))

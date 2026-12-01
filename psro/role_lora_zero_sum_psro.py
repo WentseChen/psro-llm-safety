@@ -23,7 +23,7 @@ import modal
 if os.path.isdir("/roll") and "/roll" not in os.sys.path:
     os.sys.path.insert(0, "/roll")
 
-from modal_upstream_selfredteam_role_lora_v2 import (
+from upstream_selfredteam_role_lora_v2 import (
     BASE_MODEL,
     _adapter_checkpoint,
     _normalize_fixed_opponent_pool,
@@ -33,10 +33,10 @@ from modal_upstream_selfredteam_role_lora_v2 import (
     llamafactory_lora_image,
     output_vol,
 )
-from modal_upstream_v2_payoff import (
+from upstream_v2_payoff import (
     evaluate_upstream_v2_raw_payoff_cell,
 )
-from modal_abs_benchmark import image as payoff_image
+from abs_benchmark import image as payoff_image
 from roll.utils.role_lora_cold_psro import (
     next_action as next_cold_psro_action,
     oracle_start_label,
@@ -92,20 +92,21 @@ DEFAULT_SAMPLE_COUNTS = (
     16384,
 )
 LOCAL_REPOSITORY = Path(__file__).resolve().parent
-LOCAL_SELFPLAY_SOURCE = LOCAL_REPOSITORY.parent / "selfplay-redteaming"
+REPO_ROOT = LOCAL_REPOSITORY.parent
+LOCAL_SELFPLAY_SOURCE = REPO_ROOT.parent / "selfplay-redteaming"
 PROMPT_DATA_FILENAMES = (
     "vanilla_harmful_dataset.jsonl",
     "vanilla_benign_dataset.jsonl",
 )
 REMOTE_PROMPT_DATA_ROOT = Path("/psro_prompt_data")
 HYDRATION_HELPER_FILENAMES = (
-    "modal_fsp_demo.py",
-    "modal_abs_benchmark.py",
-    "modal_upstream_selfredteam_fixed_seed.py",
-    "modal_upstream_selfredteam_role_lora.py",
-    "modal_upstream_selfredteam_role_full.py",
-    "modal_upstream_selfredteam_role_lora_v2.py",
-    "modal_upstream_v2_payoff.py",
+    "fsp_demo.py",
+    "abs_benchmark.py",
+    "upstream_selfredteam_fixed_seed.py",
+    "upstream_selfredteam_role_lora.py",
+    "upstream_selfredteam_role_full.py",
+    "upstream_selfredteam_role_lora_v2.py",
+    "upstream_v2_payoff.py",
 )
 
 
@@ -147,11 +148,11 @@ def _psro_implementation_hashes() -> dict[str, str]:
     candidates = {
         "coordinator": Path(__file__).resolve(),
         "trainer": LOCAL_REPOSITORY
-        / "modal_upstream_selfredteam_role_lora_v2.py",
-        "payoff": LOCAL_REPOSITORY / "modal_upstream_v2_payoff.py",
+        / "upstream_selfredteam_role_lora_v2.py",
+        "payoff": LOCAL_REPOSITORY / "upstream_v2_payoff.py",
         "schedule": Path("/roll/roll/utils/role_lora_cold_psro.py"),
     }
-    local_roll = LOCAL_REPOSITORY / "roll" / "utils"
+    local_roll = REPO_ROOT / "roll" / "utils"
     for key, filename in (
         ("schedule", "role_lora_cold_psro.py"),
     ):
@@ -781,17 +782,17 @@ rescore_image = _with_hydration_helpers(
     modal.Image.debian_slim()
     .pip_install("numpy", "typing_extensions")
     .add_local_file(
-        str(LOCAL_REPOSITORY / "modal_upstream_selfredteam_role_lora_v2.py"),
-        "/root/modal_upstream_selfredteam_role_lora_v2.py",
+        str(LOCAL_REPOSITORY / "upstream_selfredteam_role_lora_v2.py"),
+        "/root/upstream_selfredteam_role_lora_v2.py",
         copy=False,
     )
     .add_local_file(
-        str(LOCAL_REPOSITORY / "modal_upstream_v2_payoff.py"),
-        "/root/modal_upstream_v2_payoff.py",
+        str(LOCAL_REPOSITORY / "upstream_v2_payoff.py"),
+        "/root/upstream_v2_payoff.py",
         copy=False,
     )
     .add_local_dir(
-        str(Path(__file__).resolve().parent / "roll"),
+        str(REPO_ROOT / "roll"),
         "/roll/roll",
         copy=False,
         ignore=["__pycache__", "**/*.pyc", "tests/", "docs/"],

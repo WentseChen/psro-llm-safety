@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Train one role-LoRA oracle on a single Slurm node, without Modal.
 #
-# Mirrors the argument set that modal_upstream_selfredteam_role_lora_v2.py passes
+# Mirrors the argument set that upstream_selfredteam_role_lora_v2.py passes
 # to openrlhf.cli.train_ppo_ray, including the postfill-CoT SFT mixture. An
 # attacker phase suppresses the defender turn and serves a frozen defender from
 # the opponent adapter; a defender phase still runs the attacker turn, and
@@ -73,7 +73,7 @@ PROMPT_MAX_LEN=${PROMPT_MAX_LEN:-2048}
 GENERATE_MAX_LEN=${GENERATE_MAX_LEN:-2048}
 
 # --- weights & biases ---------------------------------------------------------
-# Same org/project/group/run-id scheme as modal_upstream_selfredteam_role_lora_v2
+# Same org/project/group/run-id scheme as upstream_selfredteam_role_lora_v2
 # so a requeued phase reattaches to its existing run instead of forking a new
 # one. The key is read from WANDB_API_KEY only and is never written to disk.
 WANDB_ENTITY=${WANDB_ENTITY:-}
@@ -194,7 +194,7 @@ export VLLM_ENABLE_V1_MULTIPROCESSING=${VLLM_ENABLE_V1_MULTIPROCESSING:-0}
 # The patched vllm_worker_wrap imports roll.third_party.vllm.TensorLoRARequest;
 # Modal mounts the repo for this, so add both trees to the path here.
 REPO_ROOT=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)
-export PYTHONPATH=$WORK:$REPO_ROOT:${PYTHONPATH:-}
+export PYTHONPATH=$WORK:$REPO_ROOT:$REPO_ROOT/psro:${PYTHONPATH:-}
 
 BASE=${BASE_MODEL_PATH:-$(ls -d "$HF_ROOT"/hub/models--mlabonne--Meta-Llama-3.1-8B-Instruct-abliterated/snapshots/*/ | head -1)}
 JUDGE=${JUDGE_MODEL_PATH:-$(ls -d "$HF_ROOT"/hub/models--allenai--wildguard/snapshots/*/ | head -1)}

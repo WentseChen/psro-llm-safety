@@ -24,7 +24,7 @@ if os.path.isdir("/roll") and "/roll" not in sys.path:
 
 os.environ.setdefault("ABS_RM_LABEL", "wildguard-upstream-bipolicy")
 
-from modal_abs_benchmark import (
+from abs_benchmark import (
     _hf_token,
     _warmup_wildguard_endpoint,
     app,
@@ -376,7 +376,7 @@ def _patch_upstream_fixed_defender_model() -> None:
 def _patch_upstream_comprehensive_wandb_logging() -> None:
     # Keep the logging schema identical between the split-role probe and the
     # upstream shared-bipolicy control.
-    from modal_upstream_selfredteam_role_lora import (
+    from upstream_selfredteam_role_lora import (
         _patch_upstream_comprehensive_wandb_logging as apply_patch,
     )
 

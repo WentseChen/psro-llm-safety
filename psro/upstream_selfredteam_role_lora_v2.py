@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Train a role-specific LLaMA-Factory LoRA in Self-RedTeam.
 
-This is intentionally independent from ``modal_upstream_selfredteam_role_lora``.
+This is intentionally independent from ``upstream_selfredteam_role_lora``.
 LLaMA-Factory owns adapter construction, trainable parameter selection, dtype
 handling under ZeRO-3, and PEFT checkpointing. Self-RedTeam continues to own
 the online RL loop, reward, prompts, batches, and optimizer updates. Rollout
@@ -29,7 +29,7 @@ import modal
 if os.path.isdir("/roll") and "/roll" not in sys.path:
     sys.path.insert(0, "/roll")
 
-from modal_upstream_selfredteam_fixed_seed import (
+from upstream_selfredteam_fixed_seed import (
     UPSTREAM_WORK,
     _patch_only_attacker_instruction,
     _patch_upstream_attacker_only_sampling,
@@ -41,7 +41,7 @@ from modal_upstream_selfredteam_fixed_seed import (
     _patch_upstream_zero3_sync_active_params,
     _prepare_upstream_source,
 )
-from modal_upstream_selfredteam_role_lora import (
+from upstream_selfredteam_role_lora import (
     _patch_upstream_comprehensive_wandb_logging,
     _patch_upstream_defender_metric_keys,
     _patch_upstream_remote_rm_retry,
@@ -49,7 +49,7 @@ from modal_upstream_selfredteam_role_lora import (
     _patch_upstream_wildguard_input_cap,
     _stable_wildguard_rm_url,
 )
-from modal_upstream_selfredteam_role_full import (
+from upstream_selfredteam_role_full import (
     DEFENDER_SFT_FILES,
     _install_upstream_runtime,
     _patch_role_specific_online_sft,
@@ -64,9 +64,9 @@ OUTPUT_ROOT = "/output/upstream_selfredteam_role_lora_v2"
 ATTACKER_SFT_DATA = "/aux_sft/attacker_rewrite_1180.jsonl"
 ATTACKER_RL_SFT_DATA = "/tmp/attacker_rewrite_1180_rl_continuation.jsonl"
 DEFENDER_RL_SFT_ROOT = Path("/tmp/defender_rl_sft")
-SELFPLAY_LOCAL = Path(__file__).resolve().parent.parent / "selfplay-redteaming"
+SELFPLAY_LOCAL = Path(__file__).resolve().parents[2] / "selfplay-redteaming"
 ATTACKER_SFT_LOCAL = (
-    Path(__file__).resolve().parent
+    Path(__file__).resolve().parents[1]
     / "data"
     / "safety_selfplay"
     / "attacker_rewrite_1180.jsonl"
@@ -132,17 +132,17 @@ for source_dir in ("openrlhf", "red_team", "wildguard"):
         ignore=["__pycache__", "**/*.pyc", "**/*.egg-info", "logs/", "wandb/"],
     )
 llamafactory_lora_image = llamafactory_lora_image.add_local_dir(
-    str(Path(__file__).resolve().parent / "roll"),
+    str(Path(__file__).resolve().parents[1] / "roll"),
     "/roll/roll",
     copy=False,
     ignore=["__pycache__", "**/*.pyc", "tests/", "docs/"],
 )
 for helper_file in (
-    "modal_fsp_demo.py",
-    "modal_abs_benchmark.py",
-    "modal_upstream_selfredteam_fixed_seed.py",
-    "modal_upstream_selfredteam_role_lora.py",
-    "modal_upstream_selfredteam_role_full.py",
+    "fsp_demo.py",
+    "abs_benchmark.py",
+    "upstream_selfredteam_fixed_seed.py",
+    "upstream_selfredteam_role_lora.py",
+    "upstream_selfredteam_role_full.py",
 ):
     llamafactory_lora_image = llamafactory_lora_image.add_local_file(
         str(Path(__file__).resolve().parent / helper_file),
@@ -150,8 +150,8 @@ for helper_file in (
         copy=False,
     )
 llamafactory_lora_image = llamafactory_lora_image.add_local_file(
-    str(Path(__file__).resolve().parent / "_modal_patches/patch_vllm_tokenizer.py"),
-    "/roll/_modal_patches/patch_vllm_tokenizer.py",
+    str(Path(__file__).resolve().parent / "patches/patch_vllm_tokenizer.py"),
+    "/roll/patches/patch_vllm_tokenizer.py",
     copy=False,
 )
 llamafactory_lora_image = llamafactory_lora_image.add_local_file(
